@@ -1,0 +1,151 @@
+
+@theme {
+  --color-background: #121314;
+  --color-surface: #121314;
+  --color-surface-dim: #121314;
+  --color-surface-container-lowest: #0d0e0f;
+  --color-surface-container-low: #1b1c1d;
+  --color-surface-container: #1f2021;
+  --color-surface-container-high: #292a2b;
+  --color-surface-container-highest: #343536;
+  --color-surface-variant: #343536;
+  --color-surface-bright: #39393a;
+  --color-surface-tint: #3edeb1;
+  --color-on-background: #e3e2e3;
+  --color-on-surface: #e3e2e3;
+  --color-on-surface-variant: #bbcac2;
+  --color-outline: #85948d;
+  --color-outline-variant: #3c4a44;
+  --color-inverse-surface: #e3e2e3;
+  --color-inverse-on-surface: #303031;
+  --color-inverse-primary: #006c52;
+
+  --color-primary: #56f1c2;
+  --color-primary-container: #2dd4a7;
+  --color-primary-fixed: #63fccc;
+  --color-primary-fixed-dim: #3edeb1;
+  --color-on-primary: #003829;
+  --color-on-primary-container: #005742;
+  --color-on-primary-fixed: #002117;
+  --color-on-primary-fixed-variant: #00513d;
+
+  --color-secondary: #bcc7de;
+  --color-secondary-container: #3e495d;
+  --color-secondary-fixed: #d8e3fb;
+  --color-secondary-fixed-dim: #bcc7de;
+  --color-on-secondary: #263143;
+  --color-on-secondary-container: #aeb9d0;
+  --color-on-secondary-fixed: #111c2d;
+  --color-on-secondary-fixed-variant: #3c475a;
+
+  --color-tertiary: #ffcfad;
+  --color-tertiary-container: #ffa965;
+  --color-tertiary-fixed: #ffdcc4;
+  --color-tertiary-fixed-dim: #ffb781;
+  --color-on-tertiary: #4e2600;
+  --color-on-tertiary-container: #773c00;
+  --color-on-tertiary-fixed: #2f1400;
+  --color-on-tertiary-fixed-variant: #6f3800;
+
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-on-error: #690005;
+  --color-on-error-container: #ffdad6;
+
+  --radius: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+
+  --spacing-gutter: 1rem;
+  --spacing-gutter-md: 1.5rem;
+  --spacing-gutter-lg: 2rem;
+  --spacing-margin: 1rem;
+  --spacing-margin-md: 2rem;
+  --spacing-margin-lg: 3rem;
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+
+  /* Fonts are loaded by next/font (see src/lib/fonts.ts) */
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display-mobile: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg-mobile: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-sm: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-body-sm: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-label-button: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-label-meta: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-label-code: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --text-display: 40px;
+  --text-display--line-height: 48px;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+  --text-display-mobile: 30px;
+  --text-display-mobile--line-height: 38px;
+  --text-display-mobile--letter-spacing: -0.025em;
+  --text-display-mobile--font-weight: 600;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 22px;
+  --text-headline-lg-mobile--line-height: 30px;
+  --text-headline-lg-mobile--letter-spacing: -0.015em;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 500;
+  --text-headline-sm: 16px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--letter-spacing: -0.01em;
+  --text-headline-sm--font-weight: 500;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--letter-spacing: -0.005em;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0em;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: 0.005em;
+  --text-body-sm--font-weight: 400;
+  --text-label-button: 13px;
+  --text-label-button--line-height: 16px;
+  --text-label-button--letter-spacing: -0.005em;
+  --text-label-button--font-weight: 500;
+  --text-label-meta: 11px;
+  --text-label-meta--line-height: 16px;
+  --text-label-meta--letter-spacing: 0.04em;
+  --text-label-meta--font-weight: 500;
+  --text-label-code: 13px;
+  --text-label-code--line-height: 18px;
+  --text-label-code--letter-spacing: -0.01em;
+  --text-label-code--font-weight: 400;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-background);
+  }
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Stitch hides scrollbars globally */
+::-webkit-scrollbar {
+  display: none;
+}

@@ -1,15 +1,10 @@
-"use client"
+import type { Metadata } from "next";
+import { DashboardView } from "@/components/admin/dashboard/DashboardView";
 
+export const metadata: Metadata = {
+  title: "Dashboard — CTF Index Admin",
+};
 
-const page = () => {
-  
-  return (
-    <div className="">admin 
-    <div className="">
-      
-    </div>
-    </div>
-  )
+export default function AdminDashboardPage() {
+  return <DashboardView />;
 }
-
-export default page

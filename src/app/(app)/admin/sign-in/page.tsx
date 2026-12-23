@@ -1,43 +1,21 @@
-"use client";
-import { signIn } from "next-auth/react"
-import { useState } from "react"
-import { useRouter } from "next/navigation";
+import type { Metadata } from "next";
+import { AuthCard } from "@/components/admin/auth/AuthCard";
+import { SignInForm } from "@/components/admin/auth/SignInForm";
 
-const page = () => {
+export const metadata: Metadata = {
+  title: "Sign in — CTF Index Admin",
+};
 
-  const [emailOrUsername, setEmailOrUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const router = useRouter();
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ registered?: string }>;
+}) {
+  const { registered } = await searchParams;
 
-  async function submit() {
-    const result = await signIn('credentials', {
-      redirect: false,
-      identifier: emailOrUsername,
-      password: password
-    })
-
-    console.log(result);
-    
-      if (result?.error) {
-        console.log('Login Failed', { // replace console.log with toast
-        description: result.error
-      })
-    } 
-
-    if (result?.url) {
-      router.replace('/admin')
-    }
-    
-  }
   return (
-    <div className="h-screen flex items-center justify-center bg-gray-600">
-      <div className="flex flex-col">
-        <input className="outline-1" onChange={(e) => setEmailOrUsername(e.target.value)} type="text" />
-        <input className="outline-1" onChange={(e) => setPassword(e.target.value)}  type="password" />
-        <button onClick={submit}>submit</button>
-      </div>
-    </div>
-  )
+    <AuthCard title="Sign in" subtitle="Access the admin console.">
+      <SignInForm justRegistered={registered === "1"} />
+    </AuthCard>
+  );
 }
-
-export default page

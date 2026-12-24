@@ -42,6 +42,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id?.toString();
         token.username = user.username
+        token.canInvite = user.canInvite;
       }
 
       return token
@@ -50,6 +51,7 @@ export const authOptions: NextAuthOptions = {
       if (token) {
         session.user.id = token.id
         session.user.username = token.username
+        session.user.canInvite = token.canInvite
       }
 
       return session

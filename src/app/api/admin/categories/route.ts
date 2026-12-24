@@ -1,19 +1,27 @@
 import { prisma } from "../../../../db/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/options";
+import { logActivity } from "@/lib/activityLog";
 
 // Get all categories (used to populate the multi-select in the review form)
 export async function GET(req: Request) {
   try {
     const categories = await prisma.category.findMany({
-      orderBy: { name: 'asc'}
+      orderBy: { name: 'asc'},
+      include: { _count: { select: { walkthroughs: true } } }
     })
+
+    const formatted = categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      writeupCount: c._count.walkthroughs,
+    }));
 
     return Response.json(
       { 
         success: true, 
         message: 'Categories fetched successfully',
-        categories 
+        categories: formatted
       },
       { status: 200 }
     );
@@ -30,6 +38,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
+    const adminId = session?.user.id;
     if (!session?.user) {
       return Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
@@ -46,6 +55,9 @@ export async function POST(req: Request) {
     const category = await prisma.category.create({
       data: { name }
     })
+
+    await logActivity("category_added", category.name, adminId);
+
     return Response.json(
       { 
         success: true,

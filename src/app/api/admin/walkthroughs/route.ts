@@ -1,11 +1,18 @@
 import { prisma } from "../../../../db/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/options";
+import { logActivity } from "@/lib/activityLog";
+import { z } from "zod";
+
+const createWalkthroughSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  link: z.string().url("Link must be a valid URL"),
+  description: z.string().optional().default(""),
+});
 
 // Save walkthrough for review later
 export async function POST(req: Request) {
   try {
-    const { title, link, description } = await req.json();
     const session = await getServerSession(authOptions);
     const adminId = session?.user?.id;
 
@@ -16,15 +23,21 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!title || !link) {
+    const body = await req.json();
+    const parsed = createWalkthroughSchema.safeParse(body);
+
+    if (!parsed.success) {
       return Response.json(
         {
           success: false,
-          error: "Missing required fields: 'title' or 'link'",
+          error: "Validation failed",
+          details: parsed.error.flatten().fieldErrors,
         },
         { status: 400 },
       );
     }
+
+    const { title, link, description } = parsed.data;
 
     const isAlreadyAdded = await prisma.walkthrough.findFirst({
       where: { link },
@@ -55,6 +68,9 @@ export async function POST(req: Request) {
         added_by: adminId,
       },
     });
+
+    await logActivity("added", walkthrough.title, adminId);
+
     return Response.json(
       {
         success: true,
@@ -104,9 +120,15 @@ export async function GET(req: Request) {
         categories: {
           select: {
             category: {
-              select: { id: true, name: true },
+              select: { id: true, name: true, },
             },
           },
+        },
+        addedBy: {
+          select: { id: true, username: true }
+        },
+        reviewedBy: {
+          select: { id: true, username: true }
         },
       },
       orderBy: { createdAt: "desc" },

@@ -1,6 +1,19 @@
 import { prisma } from "../../../../../db/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../auth/[...nextauth]/options";
+import { logActivity } from "@/lib/activityLog";
+import { z } from "zod";
+
+const patchWalkthroughSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  link: z.string().url().optional(),
+  link_status: z.enum(["alive", "dead"]).optional(),
+  quality_score: z.number().int().min(0).max(10).optional(),
+  difficulty: z.enum(["beginner", "intermediate", "advanced"]).optional(),
+  status: z.enum(["pending", "verified", "rejected"]).optional(),
+  categories: z.array(z.string().uuid()).optional(),
+});
 
 // method to archive walkthrough link
 async function archiveUrl(originalUrl: string): Promise<string | null> {
@@ -27,6 +40,23 @@ async function archiveUrl(originalUrl: string): Promise<string | null> {
   }
 }
 
+export async function GET(_req: Request, { params }: { params: Promise<{ walkthroughId: string }> }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { walkthroughId } = await params;
+  const walkthrough = await prisma.walkthrough.findUnique({
+    where: { id: walkthroughId },
+    include: {
+      categories: { include: { category: true }, omit: { walkthrough_id: true, category_id: true } },
+      addedBy: { select: { id: true, username: true } },
+      reviewedBy: { select: { id: true, username: true } },
+    },
+  });
+  if (!walkthrough) return Response.json({ error: "Not found" }, { status: 404 });
+  return Response.json({ success: true, walkthrough });
+}
+
 // Update Walkthrough
 export async function PATCH(
   req: Request,
@@ -41,7 +71,17 @@ export async function PATCH(
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const rawBody = await req.json();
+    const parsed = patchWalkthroughSchema.safeParse(rawBody);
+
+    if (!parsed.success) {
+      return Response.json(
+        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+        { status: 400 },
+      );
+    }
+
+    const body = parsed.data;
     let archived_snapshot_link: string | undefined;
     let archiveWarning: string | undefined;
 
@@ -62,6 +102,7 @@ export async function PATCH(
     const updated = await prisma.walkthrough.update({
       where: { id: walkthroughId },
       data: {
+        ...(body.link && { title: body.link }),
         ...(body.title && { title: body.title }),
         ...(body.description && { description: body.description }),
         ...(body.link_status && { link_status: body.link_status }),
@@ -96,6 +137,12 @@ export async function PATCH(
           })),
         }),
       ]);
+    }
+
+    if (body.status === "verified") {
+      await logActivity("published", updated.title, adminId);
+    } else if (body.status === "rejected") {
+      await logActivity("rejected", updated.title, adminId);
     }
 
     return Response.json(

@@ -25,6 +25,32 @@ enum Status {
   rejected
 }
 
+enum Activity_Action {
+  added
+  published
+  rejected
+  dead_link_flagged
+  category_added
+  description_updated
+  reported
+}
+
+enum Report_Reason {
+  dead_link
+  wrong_info
+  other
+}
+
+model WalkthroughReport {
+  id                     String                @id @default(uuid())
+  walkthroughId          String
+  walkthrough            Walkthrough           @relation(fields: [walkthroughId], references: [id], onDelete: Cascade)
+  reason                 Report_Reason
+  message                String?
+  resolved               Boolean               @default(false)
+  createdAt              DateTime              @default(now())
+}
+
 model Admin {
   id                     String                @id @default(uuid())
   username               String                @unique
@@ -33,6 +59,7 @@ model Admin {
   canInvite              Boolean               @default(false)
   reviewed               Walkthrough[]         @relation("ReviewedBy")
   added                  Walkthrough[]         @relation("AddedBy")
+  activityLogs           ActivityLog[]
 }
 
 model AdminInvite {
@@ -63,6 +90,7 @@ model Walkthrough {
   updatedAt              DateTime              @updatedAt
   createdAt              DateTime              @default(now())
   categories             WalkthroughCategory[]
+  reports                WalkthroughReport[]
 }
 
 model Category {
@@ -78,4 +106,14 @@ model WalkthroughCategory {
   category               Category              @relation(fields: [category_id], references: [id])
 
   @@id([walkthrough_id, category_id])
+}
+
+
+model ActivityLog {
+  id                     String                @id @default(uuid())
+  action                 Activity_Action
+  title                  String
+  adminId                String?
+  admin                  Admin?                @relation(fields: [adminId], references: [id])
+  createdAt              DateTime              @default(now())
 }
